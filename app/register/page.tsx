@@ -123,8 +123,8 @@ export default function RegisterPage() {
             onClick={handleNext}
             className="
               w-full h-11 rounded-full
-              bg-orange-500 hover:bg-orange-600
-              text-white font-semibold
+              bg-brand-primary hover:brightness-90
+              text-brand-dark font-semibold
               shadow-lg hover:shadow-xl
               transition
             "
@@ -145,6 +145,6 @@ const input =
     border border-gray-300
     text-gray-900
     outline-none
-    focus:ring-2 focus:ring-orange-500
+    focus:ring-2 focus:ring-brand-primary
     transition
   `;

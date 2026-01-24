@@ -26,7 +26,7 @@ export default function LoginPage() {
         className="w-full max-w-md px-8 py-10 rounded-2xl bg-white shadow-xl border border-gray-200" >
         {/* HEADER */}
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-extrabold text-gray-900">
+          <h1 className="text-3xl font-bold text-gray-900">
             Log In
           </h1>
 
@@ -42,7 +42,7 @@ export default function LoginPage() {
         <hr className="border-gray-200 mb-6" />
 
         {/* SUB TEXT */}
-        <p className="text-sm text-gray-600 mb-7 leading-relaxed">
+        <p className="text-sm text-gray-600 font-normal mb-7 leading-relaxed">
           Welcome back! Log in with your Email or User Name to continue.
         </p>
 
@@ -54,7 +54,7 @@ export default function LoginPage() {
           <input
             type="text"
             placeholder="E-mail / User Name"
-            className="  w-full h-12 rounded-xl px-4 text-sm  bg-gray-50  border border-gray-300  text-gray-900  focus:outline-none focus:ring-2 focus:ring-orange-500
+            className="  w-full h-12 rounded-xl px-4 text-sm  bg-gray-50  border border-gray-300  text-gray-900  focus:outline-none focus:ring-2 focus:ring-brand-primary
             "
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -74,7 +74,7 @@ export default function LoginPage() {
               bg-gray-50
               border border-gray-300
               text-gray-900
-              focus:outline-none focus:ring-2 focus:ring-orange-500
+              focus:outline-none focus:ring-2 focus:ring-brand-primary
             "
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -86,12 +86,12 @@ export default function LoginPage() {
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input
               type="checkbox"
-              className="accent-orange-500 w-4 h-4"
+              className="accent-brand-primary w-4 h-4"
             />
             Remember me
           </label>
 
-          <span className="text-sm text-orange-500 font-medium cursor-pointer hover:underline">
+          <span className="text-sm text-brand-primary font-medium cursor-pointer hover:underline">
             Forgot password?
           </span>
         </div>
@@ -101,8 +101,8 @@ export default function LoginPage() {
           onClick={handleLogin}
           className="
             w-full h-12 rounded-full
-            bg-orange-500 hover:bg-orange-600
-            text-white font-semibold tracking-wide
+            bg-brand-primary hover:brightness-90
+            text-brand-dark font-semibold tracking-wide
             shadow-lg hover:shadow-xl
             transition mb-7
           "
@@ -115,7 +115,7 @@ export default function LoginPage() {
           Why Create an Account? Create new account and{" "}
           <Link
             href="/register"
-            className="text-orange-500 font-semibold hover:underline"
+            className="text-brand-primary font-semibold hover:underline"
           >
             Register Now
           </Link>

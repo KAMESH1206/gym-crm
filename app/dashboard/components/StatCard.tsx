@@ -16,7 +16,7 @@ export default function StatCard({
 
       <div className="flex justify-between items-start">
         {/* ICON CIRCLE */}
-        <div className="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors">
+        <div className="w-10 h-10 rounded-full bg-brand-primary/10 flex items-center justify-center text-brand-leaf group-hover:bg-brand-primary group-hover:text-brand-dark transition-colors">
           {icon}
         </div>
 

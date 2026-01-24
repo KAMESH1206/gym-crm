@@ -92,15 +92,15 @@ export default function Sidebar({ isCollapsed, toggleSidebar }: SidebarProps) {
 
       {/* LOGO */}
       <div className={`flex items-center gap-3 px-6 py-8 ${collapsed ? "justify-center px-0" : ""}`}>
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500 font-bold text-white shrink-0">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary font-bold text-brand-dark shrink-0">
           S
         </div>
 
         <h1
-          className={`text-xl font-bold text-white transition-opacity duration-200 overflow-hidden whitespace-nowrap ${collapsed ? "opacity-0 w-0 hidden" : "opacity-100 w-auto"
+          className={`text-xl font-semibold text-white transition-opacity duration-200 overflow-hidden whitespace-nowrap ${collapsed ? "opacity-0 w-0 hidden" : "opacity-100 w-auto"
             }`}
         >
-          SPOTTER
+          SPOTTER 
         </h1>
       </div>
 
@@ -110,7 +110,9 @@ export default function Sidebar({ isCollapsed, toggleSidebar }: SidebarProps) {
           // Check for active state
           const isActive =
             (item === "Dashboard" && pathname === "/dashboard") ||
-            (item === "Member" && pathname.includes("/dashboard/member"));
+            (item === "Member" && pathname.includes("/dashboard/member")) ||
+            (item === "Workout Routine" && pathname.includes("/dashboard/workout-routine")) ||
+            (item === "Diet Chart" && pathname.includes("/dashboard/diet-chart"));
 
           return (
             <div
@@ -118,6 +120,8 @@ export default function Sidebar({ isCollapsed, toggleSidebar }: SidebarProps) {
               onClick={() => {
                 if (item === "Member") router.push("/dashboard/member");
                 else if (item === "Dashboard") router.push("/dashboard");
+                else if (item === "Workout Routine") router.push("/dashboard/workout-routine");
+                else if (item === "Diet Chart") router.push("/dashboard/diet-chart");
               }}
               className={`
                 group flex items-center gap-3 rounded-lg px-3 py-3 cursor-pointer transition-colors
@@ -128,7 +132,7 @@ export default function Sidebar({ isCollapsed, toggleSidebar }: SidebarProps) {
                 ${collapsed ? "justify-center" : ""}
               `}
             >
-              <span className={`${isActive ? "text-orange-500" : "text-gray-400 group-hover:text-white"}`}>
+              <span className={`${isActive ? "text-brand-primary" : "text-gray-400 group-hover:text-white"}`}>
                 {Icons[item as keyof typeof Icons] || <span className="w-5 h-5 rounded-full bg-gray-600 block" />}
               </span>
 
@@ -171,7 +175,7 @@ export default function Sidebar({ isCollapsed, toggleSidebar }: SidebarProps) {
           <div className="rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 p-4 border border-gray-700">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-semibold text-white">Basic</span>
-              <span className="text-[10px] font-bold bg-orange-500 text-white px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold bg-brand-primary text-brand-dark px-2 py-0.5 rounded-full">
                 PRO
               </span>
             </div>

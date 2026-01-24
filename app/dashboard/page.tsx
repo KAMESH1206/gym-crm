@@ -9,6 +9,11 @@ import GaugeCard from "./components/GaugeCard";
 export default function Dashboard() {
   return (
     <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
+      {/* HEADER SECTION */}
+      <div className="mb-2">
+        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Welcome back, Coach!</h1>
+        <p className="text-gray-500 font-normal mt-1">Here's what's happening in your fitness club today.</p>
+      </div>
 
       {/* ROW 1: STAT CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -84,7 +89,7 @@ export default function Dashboard() {
             <div className="bg-[#eff6ff] p-6 rounded-3xl border border-blue-100 h-48 flex flex-col justify-center items-center text-center">
               <h3 className="text-blue-900 font-bold text-lg mb-2">Upgrade to Pro</h3>
               <p className="text-blue-700 text-xs mb-4">Get more features and analytics.</p>
-              <button className="bg-blue-600 text-white px-6 py-2 rounded-xl text-sm font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition">Upgrade Now</button>
+              <button className="bg-brand-primary text-brand-dark px-6 py-2 rounded-xl text-sm font-semibold shadow-lg shadow-brand-primary/20 hover:brightness-90 transition">Upgrade Now</button>
             </div>
           </div>
 
@@ -105,7 +110,7 @@ export default function Dashboard() {
 
           {/* To-Do List Mock */}
           <div className="bg-transparent p-0 space-y-4">
-            <h3 className="font-bold text-lg text-gray-800 px-2">Your to-Do list</h3>
+            <h3 className="font-medium text-lg text-gray-800 px-2">Your to-Do list</h3>
 
             {[
               { title: "Run payroll", time: "Mar 4 at 6:00 pm", icon: "💰" },
@@ -118,8 +123,8 @@ export default function Dashboard() {
                   {task.icon}
                 </div>
                 <div>
-                  <h4 className="font-bold text-gray-800 text-sm">{task.title}</h4>
-                  <p className="text-xs text-gray-400">{task.time}</p>
+                  <h4 className="font-semibold text-gray-800 text-sm">{task.title}</h4>
+                  <p className="text-xs text-gray-400 font-normal">{task.time}</p>
                 </div>
               </div>
             ))}

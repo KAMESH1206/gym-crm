@@ -24,7 +24,7 @@ export default function GaugeCard({
             <path d="M 10 50 A 40 40 0 0 1 75 14" fill="none" stroke="url(#grade)" strokeWidth="8" strokeLinecap="round" />
             <defs>
               <linearGradient id="grade" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#f97316" />
+                <stop offset="0%" stopColor="#CEFF05" />
                 <stop offset="100%" stopColor="#ffffff" />
               </linearGradient>
             </defs>
@@ -45,7 +45,7 @@ export default function GaugeCard({
         </div>
       </div>
 
-      <button className="w-full py-3 bg-white text-black font-bold rounded-xl text-sm hover:bg-gray-200 transition">
+      <button className="w-full py-3 bg-white text-brand-dark font-bold rounded-xl text-sm hover:bg-brand-primary transition">
         View status
       </button>
     </div>

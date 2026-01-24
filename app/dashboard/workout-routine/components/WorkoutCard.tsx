@@ -1,0 +1,62 @@
+"use client";
+
+import React from "react";
+
+interface WorkoutDetail {
+    exercise: string;
+    sets: string;
+    reps: string;
+    rest: string;
+}
+
+interface WorkoutCardProps {
+    title: string;
+    description: string;
+    details: WorkoutDetail[];
+    icon: React.ReactNode;
+    accentColor: string;
+}
+
+export default function WorkoutCard({ title, description, details, icon, accentColor }: WorkoutCardProps) {
+    return (
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden group">
+            <div className={`h-1.5 w-full ${accentColor}`}></div>
+            <div className="p-6">
+                <div className="flex items-center gap-4 mb-4">
+                    <div className={`p-3 rounded-xl bg-gray-50 text-gray-700 group-hover:scale-110 transition-transform`}>
+                        {icon}
+                    </div>
+                    <div>
+                        <h3 className="text-lg font-bold text-gray-900">{title}</h3>
+                        <p className="text-sm text-gray-500">{description}</p>
+                    </div>
+                </div>
+
+                <div className="space-y-3">
+                    {details.map((detail, index) => (
+                        <div key={index} className="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                            <div className="flex flex-col">
+                                <span className="text-sm font-semibold text-gray-800">{detail.exercise}</span>
+                                <span className="text-xs text-gray-500">Rest: {detail.rest}</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <div className="flex flex-col items-center">
+                                    <span className="text-[10px] uppercase text-gray-400 font-bold">Sets</span>
+                                    <span className="text-sm font-bold text-gray-900">{detail.sets}</span>
+                                </div>
+                                <div className="flex flex-col items-center">
+                                    <span className="text-[10px] uppercase text-gray-400 font-bold">Reps</span>
+                                    <span className="text-sm font-bold text-gray-900">{detail.reps}</span>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                <button className="w-full mt-6 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-brand-primary hover:text-brand-dark hover:border-brand-primary transition-all duration-300">
+                    Start Workout
+                </button>
+            </div>
+        </div>
+    );
+}

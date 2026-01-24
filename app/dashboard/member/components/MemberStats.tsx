@@ -26,7 +26,7 @@ export default function MemberStats() {
                 title="Total Members"
                 value="5,890"
                 subtext="+12% from last month"
-                color="text-orange-500"
+                color="text-brand-primary"
             />
             <StatCard
                 title="Active Members"

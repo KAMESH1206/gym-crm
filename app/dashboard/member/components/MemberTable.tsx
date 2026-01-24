@@ -22,7 +22,7 @@ export default function MemberTable() {
                     <input
                         type="text"
                         placeholder="Search by name, email or phone..."
-                        className="w-full pl-12 pr-4 py-3 bg-gray-50 rounded-xl text-sm font-medium text-gray-700 outline-none focus:ring-2 focus:ring-orange-100 focus:bg-white transition-all"
+                        className="w-full pl-12 pr-4 py-3 bg-gray-50 rounded-xl text-sm font-medium text-gray-700 outline-none focus:ring-2 focus:ring-brand-primary/20 focus:bg-white transition-all"
                     />
                 </div>
 
@@ -31,9 +31,9 @@ export default function MemberTable() {
                         <button
                             key={f}
                             onClick={() => setFilter(f)}
-                            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${filter === f
-                                    ? 'bg-gray-900 text-white shadow-lg'
-                                    : 'bg-white text-gray-500 hover:bg-gray-50 border border-gray-200'
+                            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${filter === f
+                                ? 'bg-brand-dark text-white shadow-lg'
+                                : 'bg-white text-gray-500 hover:bg-gray-50 border border-gray-200'
                                 }`}
                         >
                             {f}
@@ -47,11 +47,11 @@ export default function MemberTable() {
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-gray-50/50 text-gray-400 text-xs uppercase tracking-wider">
-                            <th className="p-6 font-semibold">Member</th>
-                            <th className="p-6 font-semibold">Plan</th>
-                            <th className="p-6 font-semibold">Status</th>
-                            <th className="p-6 font-semibold">Expiry Date</th>
-                            <th className="p-6 font-semibold text-right">Actions</th>
+                            <th className="p-6 font-medium">Member</th>
+                            <th className="p-6 font-medium">Plan</th>
+                            <th className="p-6 font-medium">Status</th>
+                            <th className="p-6 font-medium">Expiry Date</th>
+                            <th className="p-6 font-medium text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -63,15 +63,15 @@ export default function MemberTable() {
                                             {m.avatar}
                                         </div>
                                         <div>
-                                            <p className="font-bold text-gray-800">{m.name}</p>
-                                            <p className="text-xs text-gray-500">ID: #00{m.id}</p>
+                                            <p className="font-normal text-gray-800 text-sm">{m.name}</p>
+                                            <p className="text-[10px] font-normal text-gray-500 uppercase tracking-tighter">ID: #00{m.id}</p>
                                         </div>
                                     </div>
                                 </td>
                                 <td className="p-6">
-                                    <span className={`px-3 py-1 rounded-full text-xs font-bold border ${m.plan === 'Gold' ? 'bg-orange-50 text-orange-600 border-orange-100' :
-                                            m.plan === 'Platinum' ? 'bg-green-50 text-green-600 border-green-100' :
-                                                'bg-gray-100 text-gray-600 border-gray-200'
+                                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${m.plan === 'Gold' ? 'bg-orange-50 text-orange-600 border-orange-100' :
+                                        m.plan === 'Platinum' ? 'bg-green-50 text-green-600 border-green-100' :
+                                            'bg-gray-100 text-gray-600 border-gray-200'
                                         }`}>
                                         {m.plan}
                                     </span>
@@ -79,8 +79,8 @@ export default function MemberTable() {
                                 <td className="p-6">
                                     <div className="flex items-center gap-2">
                                         <span className={`w-2 h-2 rounded-full ${m.status === 'Active' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' :
-                                                m.status === 'Expiring' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' :
-                                                    'bg-gray-400'
+                                            m.status === 'Expiring' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' :
+                                                'bg-gray-400'
                                             }`}></span>
                                         <span className="text-sm font-medium text-gray-700">{m.status}</span>
                                     </div>
@@ -104,7 +104,7 @@ export default function MemberTable() {
                 <span>Showing 1-5 of 124 members</span>
                 <div className="flex gap-2">
                     <button className="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition">Previous</button>
-                    <button className="px-4 py-2 bg-gray-900 text-white rounded-lg shadow-md hover:bg-black transition">Next</button>
+                    <button className="px-4 py-2 bg-brand-primary text-brand-dark rounded-lg shadow-md hover:brightness-90 transition font-semibold">Next</button>
                 </div>
             </div>
         </div>

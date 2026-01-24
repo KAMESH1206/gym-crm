@@ -19,7 +19,7 @@ export default function MemberPage() {
 
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="bg-gray-900 hover:bg-black text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-gray-200 transition-all flex items-center gap-2"
+                    className="bg-brand-dark hover:brightness-125 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-brand-dark/20 transition-all flex items-center gap-2"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
                     Add New Member

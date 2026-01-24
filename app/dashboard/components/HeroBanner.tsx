@@ -4,16 +4,16 @@ import Image from "next/image";
 
 export default function HeroBanner() {
     return (
-        <div className="bg-orange-500 rounded-2xl p-6 text-white relative overflow-hidden flex flex-col justify-center h-full shadow-lg shadow-orange-200">
+        <div className="bg-brand-primary rounded-2xl p-6 text-brand-dark relative overflow-hidden flex flex-col justify-center h-full shadow-lg shadow-brand-primary/20">
             <div className="relative z-10 max-w-lg">
-                <p className="text-orange-100 text-sm mb-1">January 22, 2026</p>
+                <p className="text-brand-dark/60 text-sm mb-1">January 22, 2026</p>
                 <h2 className="text-2xl font-bold mb-4">Welcome Back, Emon</h2>
 
                 <h1 className="text-3xl font-extrabold leading-tight mb-6">
                     Ready to set up your club&apos;s <br /> Loyalty Card?
                 </h1>
 
-                <button className="bg-white text-orange-600 px-6 py-2 rounded-full font-bold shadow-md hover:bg-gray-100 transition">
+                <button className="bg-white text-brand-dark px-6 py-2 rounded-full font-bold shadow-md hover:bg-gray-100 transition">
                     Set Up
                 </button>
 

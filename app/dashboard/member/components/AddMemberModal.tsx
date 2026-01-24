@@ -106,7 +106,7 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                                 <label className="block text-sm font-semibold text-gray-600 mb-1">Full Name</label>
                                 <input
                                     type="text"
-                                    className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none transition"
+                                    className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none transition"
                                     placeholder="e.g. John Doe"
                                     value={formData.name}
                                     onChange={e => setFormData({ ...formData, name: e.target.value })}
@@ -118,7 +118,7 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                                     <label className="block text-sm font-semibold text-gray-600 mb-1">Age</label>
                                     <input
                                         type="number"
-                                        className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none transition"
+                                        className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none transition"
                                         placeholder="e.g. 25"
                                         value={formData.age}
                                         onChange={e => setFormData({ ...formData, age: e.target.value })}
@@ -127,7 +127,7 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                                 <div>
                                     <label className="block text-sm font-semibold text-gray-600 mb-1">Gender</label>
                                     <select
-                                        className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none transition"
+                                        className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none transition"
                                         value={formData.gender}
                                         onChange={e => setFormData({ ...formData, gender: e.target.value })}
                                     >
@@ -142,7 +142,7 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                                     <label className="block text-sm font-semibold text-gray-600 mb-1">Height (cm)</label>
                                     <input
                                         type="number"
-                                        className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none transition"
+                                        className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none transition"
                                         placeholder="e.g. 175"
                                         value={formData.height}
                                         onChange={e => setFormData({ ...formData, height: e.target.value })}
@@ -152,7 +152,7 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                                     <label className="block text-sm font-semibold text-gray-600 mb-1">Weight (kg)</label>
                                     <input
                                         type="number"
-                                        className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none transition"
+                                        className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none transition"
                                         placeholder="e.g. 70"
                                         value={formData.weight}
                                         onChange={e => setFormData({ ...formData, weight: e.target.value })}
@@ -168,7 +168,7 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                             <div>
                                 <label className="block text-sm font-semibold text-gray-600 mb-1">Activity Level</label>
                                 <select
-                                    className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none transition"
+                                    className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none transition"
                                     value={formData.activity}
                                     onChange={e => setFormData({ ...formData, activity: e.target.value })}
                                 >
@@ -185,19 +185,19 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                                 <div className="grid grid-cols-3 gap-2">
                                     <button
                                         onClick={() => setFormData({ ...formData, goal: 'loss' })}
-                                        className={`p-3 rounded-xl border text-sm font-bold transition ${formData.goal === 'loss' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300'}`}
+                                        className={`p-3 rounded-xl border text-sm font-bold transition ${formData.goal === 'loss' ? 'bg-brand-leaf text-white border-brand-leaf' : 'bg-white text-gray-600 border-gray-200 hover:border-brand-leaf'}`}
                                     >
                                         Weight Loss
                                     </button>
                                     <button
                                         onClick={() => setFormData({ ...formData, goal: 'maintain' })}
-                                        className={`p-3 rounded-xl border text-sm font-bold transition ${formData.goal === 'maintain' ? 'bg-blue-500 text-white border-blue-500' : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300'}`}
+                                        className={`p-3 rounded-xl border text-sm font-bold transition ${formData.goal === 'maintain' ? 'bg-brand-dark text-white border-brand-dark' : 'bg-white text-gray-600 border-gray-200 hover:border-brand-dark'}`}
                                     >
                                         Maintenance
                                     </button>
                                     <button
                                         onClick={() => setFormData({ ...formData, goal: 'gain' })}
-                                        className={`p-3 rounded-xl border text-sm font-bold transition ${formData.goal === 'gain' ? 'bg-green-500 text-white border-green-500' : 'bg-white text-gray-600 border-gray-200 hover:border-green-300'}`}
+                                        className={`p-3 rounded-xl border text-sm font-bold transition ${formData.goal === 'gain' ? 'bg-brand-leaf text-white border-brand-leaf' : 'bg-white text-gray-600 border-gray-200 hover:border-brand-leaf'}`}
                                     >
                                         Muscle Gain
                                     </button>
@@ -205,7 +205,7 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                             </div>
                         </div>
 
-                        <button className="w-full py-4 bg-gray-900 text-white rounded-xl font-bold text-lg hover:bg-black transition shadow-lg mt-8">
+                        <button className="w-full py-4 bg-brand-primary text-brand-dark rounded-xl font-bold text-lg hover:brightness-110 transition shadow-lg mt-8">
                             Save Member & Plan
                         </button>
                     </form>
@@ -214,7 +214,7 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                 {/* RIGHT: SMART CALCULATOR PREVIEW */}
                 <div className="w-full md:w-1/2 bg-gray-900 p-8 text-white flex flex-col justify-center relative overflow-hidden">
                     {/* Background Accents */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500 rounded-full blur-[100px] opacity-20 pointer-events-none"></div>
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-brand-primary rounded-full blur-[100px] opacity-20 pointer-events-none"></div>
                     <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500 rounded-full blur-[100px] opacity-20 pointer-events-none"></div>
 
                     <div className="relative z-10 space-y-8">
@@ -228,7 +228,7 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                             <div className="w-48 h-48 rounded-full border-4 border-gray-800 flex flex-col items-center justify-center relative bg-gray-800/50 backdrop-blur-md shadow-2xl">
                                 <span className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-1">Target</span>
                                 <span className="text-4xl font-extrabold text-white">{results.targetCalories}</span>
-                                <span className="text-orange-400 text-sm font-medium mt-1">kcal / day</span>
+                                <span className="text-brand-primary text-sm font-medium mt-1">kcal / day</span>
 
                                 {/* TDEE Label */}
                                 <div className="absolute -bottom-6 bg-gray-800 px-4 py-1 rounded-full border border-gray-700">
