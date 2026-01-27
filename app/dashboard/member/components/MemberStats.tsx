@@ -19,31 +19,36 @@ function StatCard({ title, value, subtext, color }: { title: string, value: stri
     )
 }
 
-export default function MemberStats() {
+export default function MemberStats({ members = [] }: { members?: any[] }) {
+    const totalMembers = members.length;
+    const activeMembers = members.filter(m => m.status === 'Active').length;
+    const expiringMembers = members.filter(m => m.status === 'Expiring').length;
+    const newJoiners = members.length; // Treatment: All current list are joiners
+
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <StatCard
                 title="Total Members"
-                value="5,890"
+                value={totalMembers.toLocaleString()}
                 subtext="+12% from last month"
                 color="text-brand-primary"
             />
             <StatCard
                 title="Active Members"
-                value="4,200"
-                subtext="85% retention rate"
+                value={activeMembers.toLocaleString()}
+                subtext={`${Math.round((activeMembers / (totalMembers || 1)) * 100)}% retention rate`}
                 color="text-green-500"
             />
             <StatCard
                 title="Expiring Soon"
-                value="125"
+                value={expiringMembers.toLocaleString()}
                 subtext="Action required"
                 color="text-red-500"
             />
             <StatCard
                 title="New Joiners"
-                value="340"
-                subtext="+50 this week"
+                value={newJoiners.toLocaleString()}
+                subtext="+{current total}"
                 color="text-blue-500"
             />
         </div>

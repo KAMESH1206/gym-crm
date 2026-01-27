@@ -4,9 +4,38 @@ import { useState } from "react";
 import MemberStats from "./components/MemberStats";
 import MemberTable from "./components/MemberTable";
 import AddMemberModal from "./components/AddMemberModal";
+import { useGym } from "../context/GymContext";
 
 export default function MemberPage() {
+    const { members, addMember, updateMember, deleteMember } = useGym();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingMember, setEditingMember] = useState<any>(null);
+
+    const handleAddMember = (newMemberData: any) => {
+        if (editingMember) {
+            updateMember(editingMember.id, newMemberData);
+            setEditingMember(null);
+        } else {
+            addMember(newMemberData);
+        }
+        setIsModalOpen(false);
+    };
+
+    const handleDeleteMember = (id: number) => {
+        if (window.confirm("Are you sure you want to delete this member?")) {
+            deleteMember(id);
+        }
+    };
+
+    const openEditModal = (member: any) => {
+        setEditingMember(member);
+        setIsModalOpen(true);
+    };
+
+    const openAddModal = () => {
+        setEditingMember(null);
+        setIsModalOpen(true);
+    };
 
     return (
         <div className="p-8 space-y-8 max-w-[1600px] mx-auto min-h-screen">
@@ -18,7 +47,7 @@ export default function MemberPage() {
                 </div>
 
                 <button
-                    onClick={() => setIsModalOpen(true)}
+                    onClick={openAddModal}
                     className="bg-brand-dark hover:brightness-125 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-brand-dark/20 transition-all flex items-center gap-2"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
@@ -27,13 +56,23 @@ export default function MemberPage() {
             </div>
 
             {/* STATS ROW */}
-            <MemberStats />
+            <MemberStats members={members} />
 
             {/* MAIN TABLE */}
-            <MemberTable />
+            <MemberTable
+                members={members}
+                onDelete={handleDeleteMember}
+                onEdit={openEditModal}
+            />
 
             {/* MODAL */}
-            <AddMemberModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+            <AddMemberModal
+                isOpen={isModalOpen}
+                onClose={() => { setIsModalOpen(false); setEditingMember(null); }}
+                onAddMember={handleAddMember}
+                isEdit={!!editingMember}
+                initialData={editingMember}
+            />
         </div>
     );
 }

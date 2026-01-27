@@ -5,19 +5,71 @@ import { useState, useEffect } from "react";
 interface AddMemberModalProps {
     isOpen: boolean;
     onClose: () => void;
+    onAddMember: (member: any) => void;
+    initialData?: any;
+    isEdit?: boolean;
 }
 
-export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
+export default function AddMemberModal({ isOpen, onClose, onAddMember, initialData, isEdit }: AddMemberModalProps) {
     // FORM STATE
     const [formData, setFormData] = useState({
         name: "",
+        phone: "",
         age: "",
         gender: "male",
         height: "", // cm
         weight: "", // kg
         activity: "1.2",
         goal: "loss", // loss, gain, maintain
+        medicalHistory: "",
     });
+
+    // Sync initialData when editing
+    useEffect(() => {
+        if (isEdit && initialData) {
+            setFormData({
+                name: initialData.name || "",
+                phone: initialData.phone || "",
+                age: initialData.age || "",
+                gender: initialData.gender || "male",
+                height: initialData.height || "",
+                weight: initialData.weight || "",
+                activity: initialData.activity || "1.2",
+                goal: initialData.goal || "loss",
+                medicalHistory: initialData.medicalHistory || "",
+            });
+        } else if (!isEdit) {
+            setFormData({
+                name: "",
+                phone: "",
+                age: "",
+                gender: "male",
+                height: "",
+                weight: "",
+                activity: "1.2",
+                goal: "loss",
+                medicalHistory: "",
+            });
+        }
+    }, [isEdit, initialData, isOpen]);
+
+    const handleSave = (e: React.FormEvent) => {
+        e.preventDefault();
+        onAddMember({ ...formData, nutrition: results });
+        onClose();
+        // Reset form
+        setFormData({
+            name: "",
+            phone: "",
+            age: "",
+            gender: "male",
+            height: "",
+            weight: "",
+            activity: "1.2",
+            goal: "loss",
+            medicalHistory: "",
+        });
+    };
 
     // CALCULATED RESULTS STATE
     const [results, setResults] = useState({
@@ -91,13 +143,13 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                 {/* LEFT: INPUT FORM */}
                 <div className="w-full md:w-1/2 p-8 overflow-y-auto bg-gray-50/50">
                     <div className="flex justify-between items-center mb-6">
-                        <h2 className="text-2xl font-bold text-gray-800">Add New Member</h2>
+                        <h2 className="text-2xl font-bold text-gray-800">{isEdit ? 'Edit Member' : 'Add New Member'}</h2>
                         <button onClick={onClose} className="p-2 hover:bg-gray-200 rounded-full transition">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" x2="6" y1="6" y2="18" /><line x1="6" x2="18" y1="6" y2="18" /></svg>
                         </button>
                     </div>
 
-                    <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
+                    <form className="space-y-6" onSubmit={handleSave}>
                         {/* Personal Info */}
                         <div className="space-y-4">
                             <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Personal Details</h3>
@@ -110,6 +162,17 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                                     placeholder="e.g. John Doe"
                                     value={formData.name}
                                     onChange={e => setFormData({ ...formData, name: e.target.value })}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-600 mb-1">Phone Number</label>
+                                <input
+                                    type="tel"
+                                    className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none transition"
+                                    placeholder="e.g. +91 98765 43210"
+                                    value={formData.phone}
+                                    onChange={e => setFormData({ ...formData, phone: e.target.value })}
                                 />
                             </div>
 
@@ -203,10 +266,20 @@ export default function AddMemberModal({ isOpen, onClose }: AddMemberModalProps)
                                     </button>
                                 </div>
                             </div>
+
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-600 mb-1">Medical History / Injuries</label>
+                                <textarea
+                                    className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none transition h-24 resize-none"
+                                    placeholder="Any injuries, surgeries, or health conditions to be aware of..."
+                                    value={formData.medicalHistory}
+                                    onChange={e => setFormData({ ...formData, medicalHistory: e.target.value })}
+                                />
+                            </div>
                         </div>
 
                         <button className="w-full py-4 bg-brand-primary text-brand-dark rounded-xl font-bold text-lg hover:brightness-110 transition shadow-lg mt-8">
-                            Save Member & Plan
+                            {isEdit ? 'Update Member' : 'Save Member & Plan'}
                         </button>
                     </form>
                 </div>

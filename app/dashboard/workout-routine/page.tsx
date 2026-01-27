@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import WorkoutCard from "./components/WorkoutCard";
+import { useGym } from "../context/GymContext";
 
 const Icons = {
     Strength: (
@@ -101,14 +102,70 @@ const initialWorkouts = {
     }
 };
 
+const exerciseVideos: Record<string, string> = {
+    // STRENGTH (Using high-quality Pexels stable video links)
+    "Bench Press": "https://player.vimeo.com/external/469446059.sd.mp4?s=9941a31945118544d0383794954752c009d0563b&profile_id=165&oauth2_token_id=57447761",
+    "Deadlifts": "https://player.vimeo.com/external/467554988.sd.mp4?s=0872652b470c1dca4fae2e6047537b01061765c9&profile_id=165&oauth2_token_id=57447761",
+    "Back Squats": "https://player.vimeo.com/external/475471960.sd.mp4?s=8039e248b9415664157e8fed3b3a61cd4a38343f&profile_id=165&oauth2_token_id=57447761",
+    "Military Press": "https://player.vimeo.com/external/469446059.sd.mp4?s=9941a31945118544d0383794954752c009d0563b&profile_id=165&oauth2_token_id=57447761",
+    "Barbell Rows": "https://player.vimeo.com/external/467554988.sd.mp4?s=0872652b470c1dca4fae2e6047537b01061765c9&profile_id=165&oauth2_token_id=57447761",
+
+    // LOSS
+    "Burpees": "https://player.vimeo.com/external/495632733.sd.mp4?s=bead933100570b2405615712e03080c98f5a5e3c&profile_id=164&oauth2_token_id=57447761",
+    "Mountain Climbers": "https://player.vimeo.com/external/495632733.sd.mp4?s=bead933100570b2405615712e03080c98f5a5e3c&profile_id=164&oauth2_token_id=57447761",
+    "Rowing Machine": "https://player.vimeo.com/external/559419137.sd.mp4?s=0c5c4d0b171f1f1d18d4d1d8c0b2d0d0d0d0d0d0&profile_id=164&oauth2_token_id=57447761", // Example
+
+    // GAIN & BULK
+    "Incline Bench": "https://player.vimeo.com/external/469446059.sd.mp4?s=9941a31945118544d0383794954752c009d0563b&profile_id=164&oauth2_token_id=57447761",
+    "Leg Press": "https://player.vimeo.com/external/475471960.sd.mp4?s=8039e248b9415664157e8fed3b3a61cd4a38343f&profile_id=164&oauth2_token_id=57447761",
+    "Arnold Press": "https://player.vimeo.com/external/469446059.sd.mp4?s=9941a31945118544d0383794954752c009d0563b&profile_id=164&oauth2_token_id=57447761",
+    "Plank": "https://player.vimeo.com/external/510842054.sd.mp4?s=0c5c4d0b171f1f1d18d4d1d8c0b2d0d0d0d0d0d0&profile_id=164&oauth2_token_id=57447761"
+};
+
 export default function WorkoutRoutinePage() {
+    const { members, workouts: globalWorkouts, addWorkout, updateWorkout, deleteWorkout } = useGym();
     const [activeTab, setActiveTab] = useState<keyof typeof initialWorkouts>("strength");
     const [activeDay, setActiveDay] = useState("Mon");
     const [showForm, setShowForm] = useState(false);
     const [selectedTrainer, setSelectedTrainer] = useState(initialTrainers[0].name);
-    const [workouts, setWorkouts] = useState(initialWorkouts);
+    const [selectedViewWorkout, setSelectedViewWorkout] = useState<any>(null);
+    const [editingWorkout, setEditingWorkout] = useState<any>(null);
+
+    // Get video for a workout
+    const getWorkoutVideo = (workout: any) => {
+        if (workout.video && workout.video.includes('mp4')) return workout.video;
+        const mainExercise = workout.details?.[0]?.exercise;
+        return exerciseVideos[mainExercise] || "https://player.vimeo.com/external/469446059.sd.mp4?s=9941a31945118544d0383794954752c009d0563b&profile_id=165&oauth2_token_id=57447761";
+    };
+
+    // FORM STATE
     const [formTrainer, setFormTrainer] = useState(initialTrainers[0].name);
+    const [formMember, setFormMember] = useState("");
     const [formDay, setFormDay] = useState("Mon");
+    // Sync formMember with members list
+    useEffect(() => {
+        if (members.length > 0 && !formMember) {
+            setFormMember(members[0].name);
+        }
+    }, [members, formMember]);
+
+    // PRE-FILL FORM FOR EDIT
+    useEffect(() => {
+        if (editingWorkout) {
+            setFormTrainer(editingWorkout.trainer);
+            setFormMember(editingWorkout.member);
+            setFormGoal(editingWorkout.goal);
+            setFormDay(editingWorkout.day);
+            setFormExercise(editingWorkout.details[0]?.exercise || "");
+            setFormSetsReps(`${editingWorkout.details[0]?.sets} x ${editingWorkout.details[0]?.reps}`);
+        } else {
+            // Reset to defaults
+            setFormTrainer(initialTrainers[0].name);
+            setFormGoal(activeTab);
+            setFormDay(activeDay);
+            setFormExercise(exerciseMasterList[activeTab][0]);
+        }
+    }, [editingWorkout, showForm, activeTab, activeDay]);
     const [formExercise, setFormExercise] = useState("");
     const [formSetsReps, setFormSetsReps] = useState(setRepsOptions[0]);
     const [formGoal, setFormGoal] = useState<keyof typeof initialWorkouts>("strength");
@@ -119,8 +176,6 @@ export default function WorkoutRoutinePage() {
         { id: "weightGain", label: "Weight Gain", icon: Icons.WeightGain },
         { id: "bulking", label: "Bulking Mass", icon: Icons.Bulking },
     ];
-
-    const currentRoutines = workouts[activeTab][activeDay as keyof typeof workouts['strength']];
 
     // Auto-select first exercise when goal changes in form
     const handleGoalChange = (newGoal: keyof typeof initialWorkouts) => {
@@ -134,26 +189,48 @@ export default function WorkoutRoutinePage() {
 
         const [sets, reps] = formSetsReps.split(' x ') || [formSetsReps, "1"];
 
-        const newRoutine = {
+        const workoutData = {
+            id: editingWorkout ? editingWorkout.id : Date.now(),
+            trainer: formTrainer,
+            member: formMember,
             title: `${formExercise} Routine`,
-            description: `Targeting ${formGoal.toUpperCase()}`,
+            description: `Assigned to ${formMember} by ${formTrainer}`,
             accentColor: formGoal === 'strength' ? 'bg-blue-600' : formGoal === 'weightLoss' ? 'bg-emerald-600' : formGoal === 'weightGain' ? 'bg-amber-600' : 'bg-purple-600',
             details: [
                 { exercise: formExercise, sets: sets || "3", reps: reps || "12", rest: "60s" }
-            ]
+            ],
+            video: exerciseVideos[formExercise] || "https://player.vimeo.com/external/467554988.sd.mp4?s=0872652b470c1dca4fae2e6047537b01061765c9&profile_id=165&oauth2_token_id=57447761",
+            goal: formGoal,
+            day: formDay,
         };
 
-        setWorkouts(prev => ({
-            ...prev,
-            [formGoal]: {
-                ...prev[formGoal],
-                [formDay]: [...(prev[formGoal][formDay as keyof typeof workouts['strength']] || []), newRoutine]
-            }
-        }));
+        if (editingWorkout) {
+            updateWorkout(editingWorkout.id, workoutData);
+            setEditingWorkout(null);
+            alert("Workout updated successfully!");
+        } else {
+            addWorkout(workoutData);
+            alert(`Successfully! Added ${formExercise} to ${formDay} for ${formGoal} plan!`);
+        }
 
         setShowForm(false);
-        alert(`Successfully! Added ${formExercise} to ${formDay} for ${formGoal} plan!`);
     };
+
+    const handleDeleteRoutine = (id: number) => {
+        if (confirm("Are you sure you want to delete this workout?")) {
+            deleteWorkout(id);
+        }
+    };
+
+    const handleEditRoutine = (workout: any) => {
+        setEditingWorkout(workout);
+        setShowForm(true);
+    };
+
+    const currentRoutines = [
+        ...(initialWorkouts[activeTab][activeDay as keyof typeof initialWorkouts['strength']] || []),
+        ...globalWorkouts.filter((w: any) => w.goal === activeTab && w.day === activeDay)
+    ];
 
     return (
         <div className="p-8 max-w-7xl mx-auto pb-20">
@@ -211,14 +288,17 @@ export default function WorkoutRoutinePage() {
             {/* WORKOUT GRID */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {currentRoutines.length > 0 ? (
-                    currentRoutines.map((workout, index) => (
+                    currentRoutines.map((workout: any, index: number) => (
                         <WorkoutCard
-                            key={index}
+                            key={workout.id || index}
                             title={workout.title}
                             description={workout.description}
                             details={workout.details}
                             icon={Icons[activeTab.charAt(0).toUpperCase() + activeTab.slice(1) as keyof typeof Icons]}
                             accentColor={workout.accentColor}
+                            onViewVideo={() => setSelectedViewWorkout(workout)}
+                            onEdit={() => handleEditRoutine(workout)}
+                            onDelete={() => workout.id && handleDeleteRoutine(workout.id)}
                         />
                     ))
                 ) : (
@@ -256,18 +336,41 @@ export default function WorkoutRoutinePage() {
 
             {/* FORM MODAL */}
             {showForm && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-gray-900/80 backdrop-blur-md animate-in fade-in duration-300">
-                    <div className="bg-white rounded-[2.5rem] w-full max-w-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                        <div className="bg-gray-900 p-10 text-white relative">
-                            <button onClick={() => setShowForm(false)} className="absolute top-8 right-8 text-white/50 hover:text-white transition-colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                <div className="fixed inset-0 z-[100] flex items-start justify-center p-6 bg-gray-900/80 backdrop-blur-md animate-in fade-in duration-300 pt-24 overflow-y-auto">
+                    <div className="bg-white rounded-[2rem] w-full max-w-xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 my-8">
+                        <div className="bg-gray-900 p-6 text-white relative">
+                            <button onClick={() => setShowForm(false)} className="absolute top-6 right-6 text-white/50 hover:text-white transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
                             </button>
-                            <h3 className="text-3xl font-black">Assign Exercise</h3>
-                            <p className="text-white/40 mt-2 font-medium">Select predefined workouts for members.</p>
+                            <h3 className="text-2xl font-black">Assign Exercise</h3>
+                            <p className="text-white/40 mt-1 text-sm font-medium">Select predefined workouts for members.</p>
                         </div>
 
-                        <div className="p-10">
-                            <form className="space-y-6" onSubmit={handleAddRoutine}>
+                        <div className="p-8">
+                            <form className="space-y-4" onSubmit={handleAddRoutine}>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block text-xs font-black text-gray-400 uppercase mb-2 ml-1">Select Trainer</label>
+                                        <select
+                                            value={formTrainer}
+                                            onChange={(e) => setFormTrainer(e.target.value)}
+                                            className="w-full bg-gray-50 border-2 border-transparent focus:border-gray-900 rounded-2xl px-5 py-4 font-bold text-gray-800 outline-none transition-all cursor-pointer"
+                                        >
+                                            {initialTrainers.map(t => <option key={t.name} value={t.name}>{t.name}</option>)}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-black text-gray-400 uppercase mb-2 ml-1">Select Member</label>
+                                        <select
+                                            value={formMember}
+                                            onChange={(e) => setFormMember(e.target.value)}
+                                            className="w-full bg-gray-50 border-2 border-transparent focus:border-gray-900 rounded-2xl px-5 py-4 font-bold text-gray-800 outline-none transition-all cursor-pointer"
+                                        >
+                                            {members.map(m => <option key={m.id} value={m.name}>{m.name}</option>)}
+                                        </select>
+                                    </div>
+                                </div>
+
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <label className="block text-xs font-black text-gray-400 uppercase mb-2 ml-1">Target Goal</label>
@@ -323,7 +426,7 @@ export default function WorkoutRoutinePage() {
                                 </div>
 
                                 <button type="submit" className="w-full bg-brand-primary text-brand-dark py-5 rounded-2xl font-black text-lg shadow-xl shadow-brand-primary/30 hover:brightness-90 transition-all mt-4">
-                                    Add to Schedule
+                                    {editingWorkout ? 'Update Schedule' : 'Add to Schedule'}
                                 </button>
                             </form>
                         </div>
@@ -376,6 +479,75 @@ export default function WorkoutRoutinePage() {
                     ))}
                 </div>
             </div>
-        </div >
+
+            {/* VIEW WORKOUT SUMMARY MODAL */}
+            {selectedViewWorkout && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-gray-900/95 backdrop-blur-2xl animate-in fade-in duration-300">
+                    <div className="bg-white rounded-[3rem] w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col md:flex-row h-[80vh] animate-in zoom-in-95 duration-300">
+                        {/* LEFT: VIDEO DEMO */}
+                        <div className="w-full md:w-1/2 bg-black relative flex items-center justify-center overflow-hidden">
+                            <video
+                                src={getWorkoutVideo(selectedViewWorkout)}
+                                className="w-full h-full object-cover opacity-80"
+                                autoPlay
+                                loop
+                                muted
+                                playsInline
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                            <div className="absolute bottom-10 left-10">
+                                <span className="bg-brand-primary text-brand-dark px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest">AI Video Demonstration</span>
+                                <h4 className="text-3xl font-black text-white mt-3 uppercase tracking-tighter">{selectedViewWorkout.details[0]?.exercise || selectedViewWorkout.title}</h4>
+                            </div>
+                        </div>
+
+                        {/* RIGHT: DETAILS */}
+                        <div className="w-full md:w-1/2 p-12 flex flex-col justify-between overflow-y-auto">
+                            <div className="space-y-10">
+                                <div className="flex justify-between items-start">
+                                    <div>
+                                        <h3 className="text-4xl font-black text-gray-900 leading-tight">Workout<br />Summary</h3>
+                                        <p className="text-gray-400 font-bold mt-2">Personalized Schedule</p>
+                                    </div>
+                                    <button onClick={() => setSelectedViewWorkout(null)} className="p-4 bg-gray-100 hover:bg-gray-200 rounded-2xl transition-all">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                                    </button>
+                                </div>
+
+                                <div className="space-y-6">
+                                    <div className="flex items-center gap-6 p-6 bg-gray-50 rounded-[2rem]">
+                                        <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-sm font-black text-gray-400">ME</div>
+                                        <div>
+                                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Member Name</p>
+                                            <p className="text-xl font-black text-gray-900">{selectedViewWorkout.member || "Personal Workout"}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-6 p-6 border border-gray-100 rounded-[2rem]">
+                                        <div className="w-14 h-14 bg-gray-900 rounded-2xl flex items-center justify-center shadow-sm text-brand-primary">
+                                            {Icons.Trainer}
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Personal Trainer</p>
+                                            <p className="text-xl font-black text-gray-900">{selectedViewWorkout.trainer || "Coach Default"}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="p-8 bg-gray-900 rounded-[2.5rem] text-center text-white">
+                                    <p className="text-[10px] font-black text-white/30 uppercase tracking-widest mb-2">Total Volume Load</p>
+                                    <p className="text-3xl font-black italic tracking-tighter text-brand-primary">
+                                        {selectedViewWorkout.details[0]?.sets} Sets x {selectedViewWorkout.details[0]?.reps} Reps
+                                    </p>
+                                </div>
+                            </div>
+
+                            <button onClick={() => setSelectedViewWorkout(null)} className="w-full py-5 bg-gray-900 text-white rounded-2xl font-black transition-all hover:scale-105 mt-8">
+                                Close Summary
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
     );
 }

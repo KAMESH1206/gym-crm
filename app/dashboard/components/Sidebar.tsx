@@ -100,7 +100,7 @@ export default function Sidebar({ isCollapsed, toggleSidebar }: SidebarProps) {
           className={`text-xl font-semibold text-white transition-opacity duration-200 overflow-hidden whitespace-nowrap ${collapsed ? "opacity-0 w-0 hidden" : "opacity-100 w-auto"
             }`}
         >
-          SPOTTER 
+          SPOTTER
         </h1>
       </div>
 
@@ -112,7 +112,8 @@ export default function Sidebar({ isCollapsed, toggleSidebar }: SidebarProps) {
             (item === "Dashboard" && pathname === "/dashboard") ||
             (item === "Member" && pathname.includes("/dashboard/member")) ||
             (item === "Workout Routine" && pathname.includes("/dashboard/workout-routine")) ||
-            (item === "Diet Chart" && pathname.includes("/dashboard/diet-chart"));
+            (item === "Diet Chart" && pathname.includes("/dashboard/diet-chart")) ||
+            (item === "Batch Schedule" && pathname.includes("/dashboard/batch-schedule"));
 
           return (
             <div
@@ -122,6 +123,7 @@ export default function Sidebar({ isCollapsed, toggleSidebar }: SidebarProps) {
                 else if (item === "Dashboard") router.push("/dashboard");
                 else if (item === "Workout Routine") router.push("/dashboard/workout-routine");
                 else if (item === "Diet Chart") router.push("/dashboard/diet-chart");
+                else if (item === "Batch Schedule") router.push("/dashboard/batch-schedule");
               }}
               className={`
                 group flex items-center gap-3 rounded-lg px-3 py-3 cursor-pointer transition-colors
