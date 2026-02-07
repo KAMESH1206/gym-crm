@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/app/context/ThemeContext";
+import { GymProvider } from "@/app/dashboard/context/GymContext";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -29,7 +30,11 @@ export default function RootLayout({
           transition-colors duration-300
         `}
       >
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <GymProvider>
+            {children}
+          </GymProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

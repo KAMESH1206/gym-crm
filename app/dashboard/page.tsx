@@ -8,11 +8,11 @@ import GaugeCard from "./components/GaugeCard";
 
 export default function Dashboard() {
   return (
-    <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
+    <div className="p-4 md:p-8 space-y-6 md:space-y-8 max-w-[1600px] mx-auto">
       {/* HEADER SECTION */}
       <div className="mb-2">
-        <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Welcome back, Coach!</h1>
-        <p className="text-gray-500 font-normal mt-1">Here's what's happening in your fitness club today.</p>
+        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">Welcome back, Coach!</h1>
+        <p className="text-gray-500 font-normal mt-1 text-sm md:text-base">Here's what's happening in your fitness club today.</p>
       </div>
 
       {/* ROW 1: STAT CARDS */}

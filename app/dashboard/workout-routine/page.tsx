@@ -28,6 +28,12 @@ const Icons = {
     ),
     Check: (
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+    ),
+    Search: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+    ),
+    X: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
     )
 };
 
@@ -130,6 +136,8 @@ export default function WorkoutRoutinePage() {
     const [selectedTrainer, setSelectedTrainer] = useState(initialTrainers[0].name);
     const [selectedViewWorkout, setSelectedViewWorkout] = useState<any>(null);
     const [editingWorkout, setEditingWorkout] = useState<any>(null);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [modalMemberSearch, setModalMemberSearch] = useState("");
 
     // Get video for a workout
     const getWorkoutVideo = (workout: any) => {
@@ -148,6 +156,11 @@ export default function WorkoutRoutinePage() {
             setFormMember(members[0].name);
         }
     }, [members, formMember]);
+
+    // Reset modal search when modal opens/closes
+    useEffect(() => {
+        setModalMemberSearch("");
+    }, [showForm]);
 
     // PRE-FILL FORM FOR EDIT
     useEffect(() => {
@@ -228,39 +241,67 @@ export default function WorkoutRoutinePage() {
     };
 
     const currentRoutines = [
-        ...(initialWorkouts[activeTab][activeDay as keyof typeof initialWorkouts['strength']] || []),
-        ...globalWorkouts.filter((w: any) => w.goal === activeTab && w.day === activeDay)
+        ...(searchTerm === "" ? (initialWorkouts[activeTab][activeDay as keyof typeof initialWorkouts['strength']] || []) : []),
+        ...globalWorkouts.filter((w: any) => {
+            const matchesTab = w.goal === activeTab;
+            const matchesDay = w.day === activeDay;
+            const matchesSearch = !searchTerm || w.member?.toLowerCase().includes(searchTerm.toLowerCase());
+            return matchesTab && matchesDay && matchesSearch;
+        })
     ];
 
     return (
-        <div className="p-8 max-w-7xl mx-auto pb-20">
+        <div className="p-4 md:p-8 max-w-7xl mx-auto pb-20">
             {/* HEADER */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900 tracking-tight">7-Day Premium Routines</h1>
-                    <p className="text-gray-500 mt-2">Personalized workout schedules for every goal.</p>
+                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">7-Day Premium Routines</h1>
+                    <p className="text-gray-500 mt-2 text-sm md:text-base">Personalized workout schedules for every goal.</p>
                 </div>
-                <button
-                    onClick={() => {
-                        setFormExercise(exerciseMasterList[formGoal][0]);
-                        setShowForm(true);
-                    }}
-                    className="flex items-center gap-2 bg-brand-dark hover:brightness-125 text-white px-6 py-3 rounded-2xl font-semibold shadow-lg shadow-brand-dark/20 transition-all hover:scale-105 active:scale-95"
-                >
-                    {Icons.Plus}
-                    Assign New Workout
-                </button>
+                <div className="flex flex-wrap gap-3">
+                    <div className="relative group w-full md:w-auto">
+                        <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-brand-primary transition-colors">
+                            {Icons.Search}
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Find Member Routine..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="bg-white border border-gray-100 pl-11 pr-10 py-3 rounded-2xl text-sm font-bold shadow-sm outline-none focus:ring-2 focus:ring-brand-primary w-full md:w-[280px] transition-all"
+                        />
+                        {searchTerm && (
+                            <button
+                                onClick={() => setSearchTerm("")}
+                                className="absolute right-3 inset-y-0 flex items-center text-gray-300 hover:text-gray-500 transition-colors"
+                            >
+                                {Icons.X}
+                            </button>
+                        )}
+                    </div>
+
+                    <button
+                        onClick={() => {
+                            setFormExercise(exerciseMasterList[formGoal][0]);
+                            setShowForm(true);
+                        }}
+                        className="w-full md:w-auto flex items-center justify-center gap-2 bg-brand-dark hover:bg-brand-primary hover:text-brand-dark text-white px-6 py-3 rounded-2xl font-semibold shadow-lg shadow-brand-dark/20 transition-all hover:scale-105 active:scale-95"
+                    >
+                        {Icons.Plus}
+                        Assign New Workout
+                    </button>
+                </div>
             </div>
 
             {/* TABS - GOALS */}
-            <div className="flex flex-wrap gap-3 mb-6">
+            <div className="flex flex-nowrap overflow-x-auto gap-3 mb-6 pb-2 no-scrollbar">
                 {tabs.map((tab) => (
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id as keyof typeof initialWorkouts)}
-                        className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-medium transition-all duration-300 ${activeTab === tab.id
-                            ? "bg-brand-dark text-white shadow-xl -translate-y-1"
-                            : "bg-white text-gray-400 hover:bg-gray-50 border border-gray-100 shadow-sm"
+                        className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-medium transition-all duration-300 whitespace-nowrap ${activeTab === tab.id
+                            ? "bg-brand-dark text-white shadow-xl -translate-y-1 hover:bg-brand-primary hover:text-brand-dark"
+                            : "bg-white text-gray-400 hover:bg-brand-primary hover:text-brand-dark border border-gray-100 shadow-sm"
                             }`}
                     >
                         {tab.icon}
@@ -276,7 +317,7 @@ export default function WorkoutRoutinePage() {
                         key={day}
                         onClick={() => setActiveDay(day)}
                         className={`flex-1 min-w-[90px] py-4 rounded-2xl font-medium text-sm uppercase tracking-tighter transition-all ${activeDay === day
-                            ? "bg-brand-leaf text-white shadow-lg ring-4 ring-brand-leaf/10"
+                            ? "bg-brand-primary text-brand-dark shadow-lg ring-4 ring-brand-primary/10"
                             : "bg-transparent text-gray-400 hover:bg-gray-50 hover:text-gray-600"
                             }`}
                     >
@@ -306,7 +347,9 @@ export default function WorkoutRoutinePage() {
                         <div className="p-4 bg-white rounded-full shadow-sm mb-4">
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ccc" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg>
                         </div>
-                        <p className="text-gray-400 font-bold text-xl italic">No routine scheduled for {activeDay}.</p>
+                        <p className="text-gray-400 font-bold text-xl italic">
+                            {searchTerm ? `No routines found for "${searchTerm}"` : `No routine scheduled for ${activeDay}.`}
+                        </p>
                     </div>
                 )}
 
@@ -361,13 +404,33 @@ export default function WorkoutRoutinePage() {
                                     </div>
                                     <div>
                                         <label className="block text-xs font-black text-gray-400 uppercase mb-2 ml-1">Select Member</label>
-                                        <select
-                                            value={formMember}
-                                            onChange={(e) => setFormMember(e.target.value)}
-                                            className="w-full bg-gray-50 border-2 border-transparent focus:border-gray-900 rounded-2xl px-5 py-4 font-bold text-gray-800 outline-none transition-all cursor-pointer"
-                                        >
-                                            {members.map(m => <option key={m.id} value={m.name}>{m.name}</option>)}
-                                        </select>
+                                        <div className="space-y-2">
+                                            <div className="relative group">
+                                                <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-brand-primary transition-colors">
+                                                    {Icons.Search}
+                                                </div>
+                                                <input
+                                                    type="text"
+                                                    placeholder="Search members..."
+                                                    value={modalMemberSearch}
+                                                    onChange={(e) => setModalMemberSearch(e.target.value)}
+                                                    className="w-full bg-gray-100 border-2 border-transparent focus:bg-white focus:border-brand-primary rounded-2xl pl-11 pr-4 py-3 text-sm font-bold text-gray-800 outline-none transition-all"
+                                                />
+                                            </div>
+                                            <select
+                                                value={formMember}
+                                                onChange={(e) => setFormMember(e.target.value)}
+                                                className="w-full bg-gray-50 border-2 border-transparent focus:border-gray-900 rounded-2xl px-5 py-4 font-bold text-gray-800 outline-none transition-all cursor-pointer"
+                                            >
+                                                {members.filter(m => m.name.toLowerCase().includes(modalMemberSearch.toLowerCase())).length === 0 ? (
+                                                    <option disabled>No members found</option>
+                                                ) : (
+                                                    members
+                                                        .filter(m => m.name.toLowerCase().includes(modalMemberSearch.toLowerCase()))
+                                                        .map(m => <option key={m.id} value={m.name}>{m.name}</option>)
+                                                )}
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -482,8 +545,8 @@ export default function WorkoutRoutinePage() {
 
             {/* VIEW WORKOUT SUMMARY MODAL */}
             {selectedViewWorkout && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-gray-900/95 backdrop-blur-2xl animate-in fade-in duration-300">
-                    <div className="bg-white rounded-[3rem] w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col md:flex-row h-[80vh] animate-in zoom-in-95 duration-300">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6 bg-gray-900/95 backdrop-blur-2xl animate-in fade-in duration-300">
+                    <div className="bg-white rounded-[2.5rem] w-full max-w-4xl shadow-2xl overflow-y-auto md:overflow-hidden flex flex-col md:flex-row max-h-[95vh] md:h-[80vh] animate-in zoom-in-95 duration-300">
                         {/* LEFT: VIDEO DEMO */}
                         <div className="w-full md:w-1/2 bg-black relative flex items-center justify-center overflow-hidden">
                             <video

@@ -29,7 +29,7 @@ const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
 const timeSlots = ["06:00 AM", "07:00 AM", "08:00 AM", "09:00 AM", "10:00 AM", "04:00 PM", "05:00 PM", "06:00 PM", "07:00 PM", "08:00 PM"];
 
 export default function BatchSchedulePage() {
-    const { batches, addBatch, updateBatch, deleteBatch } = useGym();
+    const { members, batches, addBatch, updateBatch, deleteBatch } = useGym();
     const [showForm, setShowForm] = useState(false);
     const [activeDay, setActiveDay] = useState("Monday");
     const [editingBatch, setEditingBatch] = useState<any>(null);
@@ -43,7 +43,10 @@ export default function BatchSchedulePage() {
     const [formColor, setFormColor] = useState("bg-brand-primary text-brand-dark border-brand-primary/20");
 
     const getBatchesForSlot = (day: string, time: string) => {
-        return batches.filter(b => b.day === day && b.time === time);
+        return batches.filter(b => b.day === day && b.time === time).map(batch => ({
+            ...batch,
+            joined: members.filter(m => Number(m.batchId) === batch.id).length
+        }));
     };
 
     const handleSaveBatch = (e: React.FormEvent) => {
@@ -95,252 +98,215 @@ export default function BatchSchedulePage() {
     };
 
     return (
-        <div className="p-8 max-w-[1600px] mx-auto min-h-screen bg-brand-dark pb-20 rounded-[3rem] my-4 shadow-2xl">
-            {/* HEADER */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+        <div className="p-4 md:p-8 space-y-6 md:space-y-8 max-w-[1600px] mx-auto min-h-screen">
+            {/* HEADER & ACTIONS */}
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h1 className="text-5xl font-black text-brand-primary tracking-tighter uppercase italic">Batch Schedules</h1>
-                    <p className="text-white/40 mt-2 font-bold uppercase text-xs tracking-[0.2em]">Manage group classes, capacity, and trainers.</p>
+                    <h1 className="text-2xl md:text-3xl font-bold text-gray-800 tracking-tight">Batch Schedule</h1>
+                    <p className="text-gray-500 mt-1 text-sm md:text-base italic">Manage your gym's weekly training sessions and capacity.</p>
                 </div>
-                <div className="flex items-center gap-4">
-                    <button className="flex items-center gap-2 bg-white/5 border border-white/10 text-white px-6 py-3.5 rounded-2xl font-black hover:bg-white/10 transition-all shadow-sm uppercase text-xs tracking-wider">
-                        Export PDF
-                    </button>
-                    <button
-                        onClick={() => { resetForm(); setShowForm(true); }}
-                        className="flex items-center gap-2 bg-brand-primary text-brand-dark px-8 py-4 rounded-2xl font-black shadow-2xl shadow-brand-primary/20 hover:scale-105 active:scale-95 transition-all uppercase text-sm tracking-tighter"
-                    >
-                        {Icons.Plus}
-                        Create New Batch
-                    </button>
+
+                <button
+                    onClick={() => { resetForm(); setShowForm(true); }}
+                    className="w-full md:w-auto bg-brand-dark hover:bg-brand-primary hover:text-brand-dark text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-brand-dark/20 transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+                >
+                    {Icons.Plus}
+                    Construct New Batch
+                </button>
+            </div>
+
+            {/* QUICK STATS ROW - Member Style */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Total Sessions</p>
+                    <h3 className="text-2xl font-black text-gray-900">{batches.length}</h3>
+                </div>
+                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Active Today</p>
+                    <h3 className="text-2xl font-black text-gray-900">{batches.filter(b => b.day === activeDay).length}</h3>
+                </div>
+                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Fully Booked</p>
+                    <h3 className="text-2xl font-black text-red-500">{batches.filter(b => b.joined >= b.capacity).length}</h3>
+                </div>
+                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Total Capacity</p>
+                    <h3 className="text-2xl font-black text-brand-leaf">{batches.reduce((acc, b) => acc + b.capacity, 0)}</h3>
                 </div>
             </div>
 
-            {/* QUICK STATS */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
-                {[
-                    { label: "Total Batches", value: batches.length, color: "text-brand-primary", bg: "bg-brand-primary/10" },
-                    { label: "Active Today", value: "4", color: "text-white", bg: "bg-white/10" },
-                    { label: "Total Capacity", value: batches.reduce((acc, b) => acc + b.capacity, 0), color: "text-brand-primary", bg: "bg-brand-primary/10" },
-                    { label: "Full Batches", value: batches.filter(b => b.joined >= b.capacity).length, color: "text-red-400", bg: "bg-red-500/10" },
-                ].map((stat, i) => (
-                    <div key={i} className="bg-white/5 p-8 rounded-[2.5rem] border border-white/5 flex items-center justify-between group hover:bg-white/[0.08] transition-all">
-                        <div>
-                            <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.2em] mb-2">{stat.label}</p>
-                            <p className={`text-4xl font-black tracking-tighter ${stat.color}`}>{stat.value}</p>
-                        </div>
-                        <div className={`w-14 h-14 rounded-2xl ${stat.bg} flex items-center justify-center border border-white/5 shadow-inner`}>
-                            <div className={`w-2 h-2 rounded-full ${stat.color.replace('text-', 'bg-')}`}></div>
-                        </div>
-                    </div>
-                ))}
-            </div>
-
-            {/* DAY SELECTOR (MOBILE) */}
-            {/* MOBILE DAY SELECTOR */}
-            <div className="flex md:hidden gap-2 mb-6 overflow-x-auto pb-2 no-scrollbar">
-                {days.map(d => (
+            {/* DAY SELECTOR - Clean Style */}
+            <div className="flex p-1.5 bg-white rounded-2xl border border-gray-100 overflow-x-auto no-scrollbar shadow-sm">
+                {days.map(day => (
                     <button
-                        key={d}
-                        onClick={() => setActiveDay(d)}
-                        className={`px-6 py-3 rounded-xl font-bold text-sm whitespace-nowrap transition-all ${activeDay === d ? "bg-brand-primary text-brand-dark shadow-lg" : "bg-white/5 text-white/40 border border-white/10"}`}
+                        key={day}
+                        onClick={() => setActiveDay(day)}
+                        className={`flex-1 px-4 md:px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-all whitespace-nowrap min-w-[120px] ${activeDay === day ? 'bg-brand-primary text-brand-dark shadow-md ring-4 ring-brand-primary/10' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
                     >
-                        {d}
+                        {day}
                     </button>
                 ))}
             </div>
 
-            {/* SCHEDULE GRID */}
-            <div className="bg-white/5 rounded-[3rem] border border-white/10 shadow-3xl overflow-hidden backdrop-blur-3xl">
-                <div className="overflow-x-auto">
-                    <table className="w-full border-collapse">
-                        <thead>
-                            <tr className="bg-black/40">
-                                <th className="p-8 text-left text-[10px] font-black text-white/40 uppercase tracking-[0.2em] border-r border-white/5 w-40">Time Schedule</th>
-                                {days.map(day => (
-                                    <th key={day} className={`p-8 text-center text-[11px] font-black uppercase tracking-[0.2em] border-r border-white/5 min-w-[240px] transition-all ${activeDay === day ? "text-brand-primary bg-brand-primary/5" : "text-white/60"}`}>
-                                        <div className="flex flex-col items-center gap-1">
-                                            {day}
-                                            {activeDay === day && <div className="w-1.5 h-1.5 rounded-full bg-brand-primary mt-1 shadow-[0_0_10px_rgba(206,255,5,0.8)]"></div>}
+            {/* NEW COMPACT AGENDA LIST */}
+            <div className="space-y-3 pb-20 max-w-5xl mx-auto">
+                {batches.filter(b => b.day === activeDay).length > 0 ? (
+                    batches
+                        .filter(b => b.day === activeDay)
+                        .map(batch => ({
+                            ...batch,
+                            joined: members.filter(m => Number(m.batchId) === batch.id).length
+                        }))
+                        .sort((a, b) => timeSlots.indexOf(a.time) - timeSlots.indexOf(b.time))
+                        .map(batch => (
+                            <div
+                                key={batch.id}
+                                className="group bg-white hover:bg-gray-50 border border-gray-100 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4 transition-all duration-300 shadow-sm hover:shadow-md"
+                            >
+                                {/* SLIM TIME BOX */}
+                                <div className="flex-none bg-brand-dark text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest min-w-[110px] text-center group-hover:bg-brand-primary group-hover:text-brand-dark transition-colors">
+                                    {batch.time}
+                                </div>
+
+                                {/* SESSION DETAILS */}
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                                        <h4 className="text-base font-bold text-gray-900 truncate uppercase tracking-tight">
+                                            {batch.name}
+                                        </h4>
+                                        <div className="flex items-center gap-2">
+                                            <span className="w-1 h-1 rounded-full bg-gray-300 hidden sm:block"></span>
+                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{batch.trainer}</span>
                                         </div>
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {timeSlots.map((time, timeIdx) => (
-                                <tr key={time} className={timeIdx % 2 === 0 ? "bg-transparent" : "bg-white/[0.02]"}>
-                                    <td className="p-8 border-r border-white/5 text-[11px] font-black text-white/30 whitespace-nowrap uppercase tracking-widest">
-                                        {time}
-                                    </td>
-                                    {days.map(day => {
-                                        const dayBatches = getBatchesForSlot(day, time);
-                                        return (
-                                            <td key={`${day}-${time}`} className={`p-4 border-r border-white/5 min-h-[160px] vertical-top transition-all ${activeDay === day ? "bg-brand-primary/[0.02]" : ""}`}>
-                                                <div className="space-y-4">
-                                                    {dayBatches.map(batch => (
-                                                        <div
-                                                            key={batch.id}
-                                                            onClick={() => handleEditBatch(batch)}
-                                                            className={`p-6 rounded-[2.5rem] border ${batch.color.includes('bg-brand-primary') ? 'bg-brand-primary border-brand-primary' : 'bg-white/5 border-white/10'} group/card cursor-pointer hover:scale-[1.03] hover:shadow-2xl transition-all duration-300 relative overflow-hidden min-h-[160px] flex flex-col justify-between shadow-lg`}
-                                                        >
-                                                            {/* Glow Effect */}
-                                                            <div className={`absolute -right-4 -top-4 w-20 h-20 rounded-full blur-3xl opacity-20 ${batch.color.includes('bg-brand-primary') ? 'bg-brand-dark' : 'bg-brand-primary'}`}></div>
+                                    </div>
+                                </div>
 
-                                                            {/* Status & Actions */}
-                                                            <div className="absolute top-5 right-5 flex gap-2 items-center z-10">
-                                                                <button
-                                                                    onClick={(e) => { e.stopPropagation(); handleDeleteBatch(batch.id); }}
-                                                                    className={`p-2 rounded-xl transition-all ${batch.color.includes('bg-brand-primary') ? 'bg-brand-dark/10 hover:bg-brand-dark hover:text-white text-brand-dark' : 'bg-white/10 hover:bg-red-500 hover:text-white text-white/60'} opacity-0 group-hover/card:opacity-100`}
-                                                                >
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
-                                                                </button>
-                                                                {batch.joined >= batch.capacity ? (
-                                                                    <span className="text-[9px] bg-red-500 text-white px-3 py-1.5 rounded-full font-black uppercase tracking-widest shadow-lg">Full</span>
-                                                                ) : (
-                                                                    <span className={`text-[9px] ${batch.color.includes('bg-brand-primary') ? 'bg-brand-dark text-white' : 'bg-brand-primary text-brand-dark'} px-3 py-1.5 rounded-full font-black uppercase tracking-widest shadow-lg`}>Live</span>
-                                                                )}
-                                                            </div>
+                                {/* SLIM CAPACITY INDICATOR */}
+                                <div className="flex-none w-full sm:w-44 space-y-1.5">
+                                    <div className="flex justify-between items-center text-[9px] font-black uppercase">
+                                        <span className="text-gray-400 tracking-widest">Enrollment</span>
+                                        <span className={batch.joined >= batch.capacity ? 'text-red-500' : 'text-brand-leaf'}>
+                                            {batch.joined} / {batch.capacity}
+                                        </span>
+                                    </div>
+                                    <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden p-[1px]">
+                                        <div
+                                            className={`h-full rounded-full transition-all duration-700 ${batch.joined >= batch.capacity ? 'bg-red-500' : 'bg-brand-primary shadow-[0_0_8px_rgba(206,255,5,0.4)]'}`}
+                                            style={{ width: `${Math.min((batch.joined / batch.capacity) * 100, 100)}%` }}
+                                        ></div>
+                                    </div>
+                                </div>
 
-                                                            <div className="relative">
-                                                                <h4 className={`font-black text-xl leading-tight mb-2 uppercase italic tracking-tighter ${batch.color.includes('bg-brand-primary') ? 'text-brand-dark' : 'text-white'}`}>{batch.name}</h4>
-                                                                <div className="flex flex-wrap gap-3">
-                                                                    <div className={`flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest ${batch.color.includes('bg-brand-primary') ? 'text-brand-dark/60' : 'text-white/40'}`}>
-                                                                        <span className="opacity-50">{Icons.Trainer}</span>
-                                                                        {batch.trainer}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="mt-6 relative">
-                                                                <div className="flex items-center justify-between mb-2.5">
-                                                                    <span className={`text-[9px] font-black uppercase tracking-[0.2em] ${batch.color.includes('bg-brand-primary') ? 'text-brand-dark/40' : 'text-white/30'}`}>Capacity</span>
-                                                                    <span className={`text-xs font-black ${batch.color.includes('bg-brand-primary') ? 'text-brand-dark' : 'text-white'}`}>{batch.joined} / {batch.capacity}</span>
-                                                                </div>
-                                                                {/* Batch Progress Bar */}
-                                                                <div className={`h-2 rounded-full overflow-hidden ${batch.color.includes('bg-brand-primary') ? 'bg-brand-dark/10' : 'bg-white/10'}`}>
-                                                                    <div
-                                                                        className={`h-full transition-all duration-500 rounded-full ${batch.color.includes('bg-brand-primary') ? 'bg-brand-dark' : 'bg-brand-primary shadow-[0_0_10px_#CEFF05]'}`}
-                                                                        style={{ width: `${(batch.joined / batch.capacity) * 100}%` }}
-                                                                    ></div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                    {dayBatches.length === 0 && (
-                                                        <div className="h-full min-h-[100px] flex items-center justify-center group pointer-events-none">
-                                                            <div className="w-10 h-10 rounded-full border border-dashed border-white/10 flex items-center justify-center text-white/5 opacity-0 group-hover:opacity-100 transition-all">
-                                                                {Icons.Plus}
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </td>
-                                        );
-                                    })}
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                                {/* QUICK ACTIONS */}
+                                <div className="flex items-center gap-2 ml-auto">
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); handleEditBatch(batch); }}
+                                        className="p-2.5 bg-gray-50 text-gray-400 hover:text-brand-leaf hover:bg-brand-leaf/5 rounded-xl transition-all"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+                                    </button>
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); handleDeleteBatch(batch.id); }}
+                                        className="p-2.5 bg-gray-50 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        ))
+                ) : (
+                    <div className="py-20 text-center bg-white rounded-[2rem] border-2 border-dashed border-gray-100 transition-colors">
+                        <div className="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-gray-300"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                        </div>
+                        <h3 className="text-lg font-bold text-gray-800 uppercase italic tracking-tighter">Agenda Clear</h3>
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">No sessions programmed for {activeDay}</p>
+                    </div>
+                )}
             </div>
 
-            {/* CONFIGURE BATCH MODAL */}
+            {/* MODAL - Match Member Modal Style */}
             {showForm && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-2xl p-6">
-                    <div className="bg-brand-dark rounded-[3.5rem] w-full max-w-2xl shadow-[0_0_100px_rgba(0,0,0,0.5)] overflow-hidden animate-in zoom-in-95 border border-white/5">
-                        <div className="bg-white/[0.03] p-12 text-white relative border-b border-white/5">
-                            <button onClick={() => setShowForm(false)} className="absolute top-10 right-10 text-white/20 hover:text-brand-primary hover:rotate-90 transition-all duration-300">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-[2.5rem] w-full max-w-xl max-h-[95vh] shadow-2xl overflow-y-auto animate-in zoom-in-95 duration-200">
+                        <div className="bg-white p-8 border-b border-gray-50 flex justify-between items-center">
+                            <div>
+                                <h3 className="text-2xl font-bold text-gray-800">{editingBatch ? "Edit Batch" : "Construct New Batch"}</h3>
+                                <p className="text-sm text-gray-400 mt-1">Configure your session parameters.</p>
+                            </div>
+                            <button onClick={() => setShowForm(false)} className="text-gray-400 hover:text-gray-900 transition-all p-2 bg-gray-50 rounded-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
                             </button>
-                            <h3 className="text-4xl font-black italic uppercase tracking-tighter text-brand-primary">Configure Batch</h3>
-                            <p className="text-white/40 mt-3 font-bold uppercase text-[10px] tracking-[0.3em]">Design recurring professional group sessions</p>
                         </div>
-                        <div className="p-12 space-y-8">
-                            <form onSubmit={handleSaveBatch} className="space-y-8">
-                                <div className="grid grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase text-white/30 ml-1 tracking-[0.2em]">Batch Title</label>
+                        <div className="p-8">
+                            <form onSubmit={handleSaveBatch} className="space-y-6">
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-600 mb-1.5 ml-1">Batch Name</label>
                                         <input
                                             value={formName}
                                             onChange={(e) => setFormName(e.target.value)}
-                                            className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl font-bold text-white focus:border-brand-primary focus:bg-white/10 outline-none transition-all placeholder:text-white/10"
-                                            placeholder="e.g. MORNING VELOCITY"
+                                            className="w-full bg-white border border-gray-200 p-4 rounded-2xl font-medium text-gray-800 focus:ring-2 focus:ring-brand-primary outline-none transition-all"
+                                            placeholder="e.g. Early Morning Shred"
                                             required
                                         />
                                     </div>
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase text-white/30 ml-1 tracking-[0.2em]">Select Day</label>
-                                        <select
-                                            value={formDay}
-                                            onChange={(e) => setFormDay(e.target.value)}
-                                            className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl font-bold text-white focus:border-brand-primary focus:bg-white/10 outline-none transition-all appearance-none cursor-pointer"
-                                        >
-                                            {days.map(d => <option key={d} value={d} className="bg-brand-dark">{d}</option>)}
-                                        </select>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-600 mb-1.5 ml-1">Select Day</label>
+                                            <select
+                                                value={formDay}
+                                                onChange={(e) => setFormDay(e.target.value)}
+                                                className="w-full bg-white border border-gray-200 p-4 rounded-2xl font-medium text-gray-800 outline-none cursor-pointer"
+                                            >
+                                                {days.map(d => <option key={d} value={d}>{d}</option>)}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-600 mb-1.5 ml-1">Select Time</label>
+                                            <select
+                                                value={formTime}
+                                                onChange={(e) => setFormTime(e.target.value)}
+                                                className="w-full bg-white border border-gray-200 p-4 rounded-2xl font-medium text-gray-800 outline-none cursor-pointer"
+                                            >
+                                                {timeSlots.map(t => <option key={t} value={t}>{t}</option>)}
+                                            </select>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="grid grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase text-white/30 ml-1 tracking-[0.2em]">Select Time</label>
-                                        <select
-                                            value={formTime}
-                                            onChange={(e) => setFormTime(e.target.value)}
-                                            className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl font-bold text-white focus:border-brand-primary focus:bg-white/10 outline-none transition-all appearance-none cursor-pointer"
-                                        >
-                                            {timeSlots.map(t => <option key={t} value={t} className="bg-brand-dark">{t}</option>)}
-                                        </select>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase text-white/30 ml-1 tracking-[0.2em]">Expert Trainer</label>
-                                        <select
-                                            value={formTrainer}
-                                            onChange={(e) => setFormTrainer(e.target.value)}
-                                            className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl font-bold text-white focus:border-brand-primary focus:bg-white/10 outline-none transition-all appearance-none cursor-pointer"
-                                        >
-                                            <option value="John Wick" className="bg-brand-dark">John Wick</option>
-                                            <option value="Sarah Connor" className="bg-brand-dark">Sarah Connor</option>
-                                            <option value="Mike Tyson" className="bg-brand-dark">Mike Tyson</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase text-white/30 ml-1 tracking-[0.2em]">Max Capacity</label>
-                                        <input
-                                            type="number"
-                                            value={formCapacity}
-                                            onChange={(e) => setFormCapacity(Number(e.target.value))}
-                                            className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl font-bold text-white focus:border-brand-primary focus:bg-white/10 outline-none transition-all"
-                                            min="1"
-                                            required
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase text-white/30 ml-1 tracking-[0.2em]">Theme Style</label>
-                                        <div className="flex gap-4 p-2 bg-white/5 rounded-2xl border border-white/10">
-                                            {[
-                                                { value: 'bg-brand-primary text-brand-dark border-brand-primary/20', bg: 'bg-brand-primary', label: 'Lime' },
-                                                { value: 'bg-white/5 text-white border-white/10', bg: 'bg-white/10', label: 'Dark' },
-                                                { value: 'bg-blue-600 text-white border-blue-400/20', bg: 'bg-blue-600', label: 'Electric' }
-                                            ].map(color => (
-                                                <button
-                                                    key={color.value}
-                                                    type="button"
-                                                    onClick={() => setFormColor(color.value)}
-                                                    className={`w-10 h-10 rounded-xl transition-all ${formColor === color.value ? 'ring-4 ring-white/20 scale-110' : 'opacity-40 hover:opacity-100'} ${color.bg}`}
-                                                    title={color.label}
-                                                />
-                                            ))}
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-600 mb-1.5 ml-1">Lead Trainer</label>
+                                            <select
+                                                value={formTrainer}
+                                                onChange={(e) => setFormTrainer(e.target.value)}
+                                                className="w-full bg-white border border-gray-200 p-4 rounded-2xl font-medium text-gray-800 outline-none cursor-pointer"
+                                            >
+                                                <option value="John Wick">John Wick</option>
+                                                <option value="Sarah Connor">Sarah Connor</option>
+                                                <option value="Mike Tyson">Mike Tyson</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-600 mb-1.5 ml-1">Max Capacity</label>
+                                            <input
+                                                type="number"
+                                                value={formCapacity}
+                                                onChange={(e) => setFormCapacity(Number(e.target.value))}
+                                                className="w-full bg-white border border-gray-200 p-4 rounded-2xl font-medium text-gray-800 outline-none"
+                                                min="1"
+                                                required
+                                            />
                                         </div>
                                     </div>
                                 </div>
 
                                 <button
                                     type="submit"
-                                    className="w-full bg-brand-primary text-brand-dark p-6 rounded-[2rem] font-black text-lg shadow-2xl shadow-brand-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all uppercase italic tracking-tighter mt-4"
+                                    className="w-full bg-brand-dark text-white p-5 rounded-[2rem] font-bold text-lg shadow-xl shadow-brand-dark/20 hover:bg-brand-primary hover:text-brand-dark transition-all hover:scale-[1.02] active:scale-95 mt-4"
                                 >
-                                    {editingBatch ? "Update Batch Protocol" : "Initialize New Batch"}
+                                    {editingBatch ? "Update Schedule" : "Authorize New Session"}
                                 </button>
                             </form>
                         </div>
@@ -349,4 +315,5 @@ export default function BatchSchedulePage() {
             )}
         </div>
     );
+
 }

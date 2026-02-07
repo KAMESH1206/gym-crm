@@ -22,6 +22,8 @@ export default function AddMemberModal({ isOpen, onClose, onAddMember, initialDa
         activity: "1.2",
         goal: "loss", // loss, gain, maintain
         medicalHistory: "",
+        trainerId: "",
+        batchId: "",
     });
 
     // Sync initialData when editing
@@ -37,6 +39,8 @@ export default function AddMemberModal({ isOpen, onClose, onAddMember, initialDa
                 activity: initialData.activity || "1.2",
                 goal: initialData.goal || "loss",
                 medicalHistory: initialData.medicalHistory || "",
+                trainerId: initialData.trainerId || "",
+                batchId: initialData.batchId || "",
             });
         } else if (!isEdit) {
             setFormData({
@@ -49,6 +53,8 @@ export default function AddMemberModal({ isOpen, onClose, onAddMember, initialDa
                 activity: "1.2",
                 goal: "loss",
                 medicalHistory: "",
+                trainerId: "",
+                batchId: "",
             });
         }
     }, [isEdit, initialData, isOpen]);
@@ -68,6 +74,8 @@ export default function AddMemberModal({ isOpen, onClose, onAddMember, initialDa
             activity: "1.2",
             goal: "loss",
             medicalHistory: "",
+            trainerId: "",
+            batchId: "",
         });
     };
 
@@ -138,7 +146,7 @@ export default function AddMemberModal({ isOpen, onClose, onAddMember, initialDa
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-3xl w-full max-w-5xl h-[90vh] overflow-hidden shadow-2xl flex flex-col md:flex-row animate-in fade-in zoom-in duration-300">
+            <div className="bg-white rounded-3xl w-full max-w-5xl max-h-[95vh] md:h-[90vh] overflow-y-auto md:overflow-hidden shadow-2xl flex flex-col md:flex-row animate-in fade-in zoom-in duration-300">
 
                 {/* LEFT: INPUT FORM */}
                 <div className="w-full md:w-1/2 p-8 overflow-y-auto bg-gray-50/50">
@@ -220,6 +228,35 @@ export default function AddMemberModal({ isOpen, onClose, onAddMember, initialDa
                                         value={formData.weight}
                                         onChange={e => setFormData({ ...formData, weight: e.target.value })}
                                     />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-semibold text-gray-600 mb-1">Assign Trainer</label>
+                                    <select
+                                        className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none transition"
+                                        value={formData.trainerId}
+                                        onChange={e => setFormData({ ...formData, trainerId: e.target.value })}
+                                    >
+                                        <option value="">Select Trainer</option>
+                                        <option value="Sarah Connor">Sarah Connor (Weight Loss)</option>
+                                        <option value="Priya Raj">Priya Raj (Yoga/Maintain)</option>
+                                        <option value="Mike Tyson">Mike Tyson (Muscle Gain)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-semibold text-gray-600 mb-1">Assign Batch</label>
+                                    <select
+                                        className="w-full p-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-primary outline-none transition"
+                                        value={formData.batchId}
+                                        onChange={e => setFormData({ ...formData, batchId: e.target.value })}
+                                    >
+                                        <option value="">Select Batch</option>
+                                        <option value="1">Weight Loss Morning (07:00 AM)</option>
+                                        <option value="2">Yoga Flow Afternoon (04:00 PM)</option>
+                                        <option value="3">Advanced HIIT Evening (07:00 PM)</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
